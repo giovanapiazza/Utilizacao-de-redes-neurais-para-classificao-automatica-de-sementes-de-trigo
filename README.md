@@ -1,47 +1,43 @@
-# Classificacao de Sementes com Redes Neurais Artificiais (MLP)
+# Redes neurais para classificar sementes de trigo
 
-Este projeto foi desenvolvido para apresentacao no ENCIF (Encontro de Ciencia e Inovacao). O trabalho explora o uso de Redes Neurais Artificiais (Multi-Layer Perceptron) para a identificacao automatica de tres variedades de sementes de trigo, utilizando a biblioteca TensorFlow/Keras.
+Trabalho desenvolvido para o Encontro de Ciência e Inovação (ENCIF). O [Encif.py](Encif.py) treina um perceptron multicamadas (MLP) para classificar amostras das variedades Kama, Rosa e Canadian. O experimento usa os sete atributos morfológicos do [Seeds Dataset da UCI](https://archive.ics.uci.edu/dataset/236/seeds).
 
-## Descricao do Projeto
+## Modelo e treinamento
 
-O objetivo deste estudo e avaliar o desempenho de uma rede neural profunda na tarefa de classificacao de graos. Diferente de metodos estatisticos tradicionais, o modelo busca aprender relacoes nao-lineares entre as caracteristicas morfologicas das sementes para maximizar a acuracia da predicao.
+| Componente | Configuração do código |
+| --- | --- |
+| Entrada | Sete atributos escalados com `MinMaxScaler`. |
+| Camada oculta | 10 neurônios com ativação ReLU. |
+| Saída | Três neurônios com Softmax, um por classe. |
+| Treinamento | RMSprop com taxa `0.001`, perda de entropia cruzada categórica e 10 mil épocas. |
+| Divisão | 80% para treino e 20% para teste, com `random_state=42` na divisão. |
 
-### Etapas Principais:
-- Processamento de Dados: Carregamento do dataset UCI e normalizacao das variaveis utilizando MinMaxScaler para otimizar o treinamento da rede.
-- Analise Exploratoria: Geracao de Pairplots para visualizar a distribuicao das classes e a correlacao entre atributos.
-- Arquitetura da Rede Neural: Implementacao de uma rede sequencial com camadas densas, utilizacao da funcao de ativacao ReLU em camadas ocultas e Softmax na camada de saida.
-- Treinamento: Execucao de ciclos de treinamento (epochs) com monitoramento da perda (Categorical Crossentropy) e acuracia.
-- Validacao: Teste do modelo com dados nao vistos e geracao de metricas de desempenho.
+## Executar no Jupyter ou no Colab
 
-## Tecnologias Utilizadas
+1. Copie [Encif.py](Encif.py) para um notebook Python. O arquivo usa comandos iniciados por `!`, incluindo o download do dataset.
+2. Execute a célula de dependências abaixo. Ao copiar o código para o notebook, pule a linha `!pip install` do arquivo, pois a célula instala também as dependências de visualização.
+3. Execute o código com acesso à internet para baixar o arquivo `seeds.zip`. No Jupyter local, se `wget` ou `unzip` estiverem indisponíveis, extraia `seeds_dataset.txt` manualmente na pasta do notebook e pule os dois comandos de download e extração.
 
-- Linguagem: Python
-- Framework de Deep Learning: TensorFlow e Keras
-- Manipulacao e Visualizacao de Dados: Pandas, NumPy, Matplotlib e Seaborn
-- Pre-processamento e Metricas: Scikit-Learn
+~~~python
+%pip install tensorflow keras "pandas<3" numpy scikit-learn matplotlib seaborn pydot
+~~~
 
-## Arquitetura do Modelo
+Os scripts usam `delim_whitespace`, removido no [pandas 3.0](https://pandas.pydata.org/docs/whatsnew/v3.0.0.html). Em uma cópia para pandas 3 ou superior, use `sep=r"\s+"` na leitura do arquivo.
 
-A rede neural foi configurada com:
-1. Camada de Entrada: Correspondente ao numero de atributos do dataset.
-2. Camada Oculta: 10 neuronios com ativacao ReLU.
-3. Camada de Saida: 3 neuronios (representando as variedades Kama, Rosa e Canadian) com ativacao Softmax.
-4. Otimizador: RMSprop com taxa de aprendizado de 0.001.
+A imagem da arquitetura também depende do executável `dot` do Graphviz. Os gráficos e as métricas anteriores são gerados antes dessa etapa.
 
-## Resultados e Metricas
+## Resultados gerados
 
-O sistema gera automaticamente graficos de desempenho para analise academica:
-- Grafico de Entropia Cruzada: Evolucao do erro durante o treinamento.
-- Grafico de Acuracia: Evolucao da taxa de acerto por epoca.
-- Matriz de Confusao: Visualizacao detalhada de acertos e erros por classe (Rosa, Kama e Canadense).
-- Relatorio de Classificacao: Metricas de precisao, recall e f1-score.
+O notebook imprime acurácia, matriz de confusão e relatório de classificação. Os arquivos são salvos na pasta de trabalho do notebook.
 
-## Como Executar
+| Arquivo | Conteúdo |
+| --- | --- |
+| `seeds-pairplot.pdf` | Relações entre pares de atributos, com cor por classe. |
+| `mlp-class-lossfunction.png` | Entropia cruzada durante o treinamento. |
+| `mlp-class-trainingaccuracy.png` | Acurácia de treinamento por época. |
+| `mlp-class-confusionmatrix.png` | Matriz de confusão no conjunto de teste. |
+| `model_architecture.png` | Diagrama da arquitetura da rede. |
 
-1. Clone este repositorio.
-2. Instale as dependencias necessarias:
-   pip install tensorflow numpy pandas scikit-learn matplotlib seaborn
-3. Execute o script. O codigo realiza o download do conjunto de dados automaticamente, treina o modelo e salva as imagens dos resultados no diretorio local.
+## Limitações da avaliação
 
----
-Trabalho apresentado no ENCIF - Encontro de Ciencia e Inovacao.
+O código ajusta o `MinMaxScaler` antes da divisão, então as amostras de teste influenciam a escala usada no treino. Além disso, o relatório e a matriz recebem predições no lugar dos rótulos reais no primeiro argumento. Isso troca os eixos da matriz e afeta a interpretação da precisão e da sensibilidade por classe. Para uma avaliação independente, ajuste o escalonador apenas no treino e passe os rótulos reais antes das predições ao calcular essas métricas.
